@@ -1,0 +1,11 @@
+Reading packets, please wait...
+Opening audit-01.cap
+Read 48213 packets.
+
+   #  BSSID              ESSID                     Encryption
+
+   1  A0:B1:C2:D3:E4:F5  HomeNetwork               WPA (1 handshake)
+   2  AA:BB:CC:DD:EE:04  LegacyAP                  WEP (1523 IVs)
+   3  AA:BB:CC:DD:EE:01  FreeWiFi                  None (0.0.0.0)
+
+Choosing first network as target.

@@ -1,0 +1,28 @@
+Reading packets, please wait...
+Opening audit-01.cap
+Read 48213 packets.
+
+   #  BSSID              ESSID                     Encryption
+
+   1  A0:B1:C2:D3:E4:F5  HomeNetwork               WPA (1 handshake)
+
+Choosing first network as target.
+
+Reading packets, please wait...
+Opening audit-01.cap
+Read 48213 packets.
+
+1 potential targets
+
+                               Aircrack-ng 1.7
+
+      [00:00:12] 12845/14344391 keys tested (741.20 k/s)
+
+                          KEY FOUND! [ correct horse ]
+
+      Master Key     : 5D 6F 9A 1B 2C 3D 4E 5F 60 71 82 93 A4 B5 C6 D7
+                       E8 F9 0A 1B 2C 3D 4E 5F 60 71 82 93 A4 B5 C6 D8
+
+      Transient Key  : 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+      EAPOL HMAC     : 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00

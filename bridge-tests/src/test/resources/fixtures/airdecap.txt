@@ -1,0 +1,8 @@
+Total number of packets read         48213
+Total number of WEP data packets      1523
+Total number of WPA data packets     39800
+Number of plaintext data packets       120
+Number of decrypted WEP  packets      1500
+Number of lost WEP packets              23
+Number of decrypted WPA  packets     39750
+Number of corrupted WPA  packets        50

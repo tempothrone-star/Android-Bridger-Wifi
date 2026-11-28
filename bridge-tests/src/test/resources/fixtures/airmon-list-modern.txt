@@ -1,0 +1,5 @@
+PHY	Interface	Driver		Chipset
+
+phy0	wlan0		iwlwifi		Intel Corporation Wireless 8265 / 8275 (rev 78)
+phy0	wlan0mon	iwlwifi		Intel Corporation Wireless 8265 / 8275 (rev 78)
+phy1	wlan1		rt2800usb	Ralink Technology, Corp. RT5370 Wireless Adapter

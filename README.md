@@ -28,13 +28,14 @@ Android-Bridger-Wifi is a dependency-free Kotlin bridge that unifies the fragmen
 
 ## Highlights
 
-- **Universal tool coverage** — 8 Linux tools (`nmcli`, `iw`, `iwctl`, `wpa_cli`, `connmanctl`, `iwconfig`/`iwlist`, `ip`, `rfkill`), the Android framework (`WifiManager` + `ConnectivityManager` + network suggestions), Windows (`netsh wlan`), and macOS (`networksetup` + `airport`). Every adapter declares its capabilities honestly and reports exactly why it is unavailable when it is.
+- **Universal tool coverage** — 8 Linux tools (`nmcli`, `iw`, `iwctl`, `wpa_cli`, `connmanctl`, `iwconfig`/`iwlist`, `ip`, `rfkill`), the Android framework (`WifiManager` + `ConnectivityManager` + network suggestions), Windows (`netsh wlan`), macOS (`networksetup` + `airport`), and the **full 22-binary aircrack-ng audit suite**. Every adapter declares its capabilities honestly and reports exactly why it is unavailable when it is.
+- **Security-audit bridge** — airodump-ng capture, airmon-ng monitor control, aircrack-ng key recovery, aireplay-ng injection and the whole suite long tail behind one typed API. Offensive operations are **denied by default**: cracking/injection need explicit authorization (`--authorize` / `AuditPolicy`), targets can be scoped to your own BSSIDs, infinite deauth is refused, and the daemon/link expose read-only probes only. See [docs/AIRCRACK.md](docs/AIRCRACK.md).
 - **One unified API** — `WifiBridge` with typed models (`WifiNetwork`, `ConnectionInfo`, `SignalQuality`, …), uniform `BridgeResult` errors, capability-based routing, automatic fallback, and cross-tool scan merging (dedupe by BSSID, strongest signal wins).
 - **Cross-platform mobile** — the Android adapter is compile-verified against the Android 14 (API 34) SDK and runs on API 24+, modelling platform realities honestly: scan throttling, suggestion-based connecting with user approval, restricted radio toggling on Android 10+, and the exact runtime permissions each operation needs.
 - **Secure, low-latency module communication** — a binary RPC link with mutual PSK authentication (HMAC-SHA256 challenge/response), HKDF-derived directional AES-256-GCM keys, monotonic sequence numbers bound into the GCM AAD (replay protection), `TCP_NODELAY`, persistent connections, heartbeat RTT measurement, and auto-reconnect with backoff. An in-process `ModuleBus` gives the same event semantics locally with bounded backpressure.
 - **Web dashboard** — a polished dark-mode single-page app served by the daemon: live tool matrix, network table with signal bars and security chips, connect/disconnect/radio controls, saved-network management, SSE event stream, and a latency sparkline.
 - **Zero third-party dependencies** — only the Kotlin standard library. No coroutines/Maven artifacts required at runtime, which keeps the core portable (it can move to a Kotlin Multiplatform `commonMain` source set unchanged) and trivially embeddable on Android.
-- **136 tests, all green** — parser fixtures captured from real tool output, RFC 5869 HKDF vectors, tamper/replay attack tests, concurrency regression tests, dispatcher fallback/merge tests, and full HTTP/SSE/RPC integration tests.
+- **181 tests, all green** — parser fixtures captured from real tool output (including airodump CSV, airmon/aircrack/aireplay/airdecap output), RFC 5869 HKDF vectors, tamper/replay attack tests, concurrency regression tests, authorization-gate tests, dispatcher fallback/merge tests, and full HTTP/SSE/RPC integration tests.
 
 ## Quick start
 
@@ -81,6 +82,21 @@ Open `http://localhost:8090/`. In demo mode every response is labelled **DEMO ·
 ./wifi-bridge forget --ssid CoffeeShop
 ./wifi-bridge interfaces
 ```
+
+### 3b. Aircrack-ng audit suite (authorized networks only)
+
+```bash
+./wifi-bridge aircrack tools                          # inventory all 22 suite binaries
+./wifi-bridge aircrack monitor start --iface wlan0    # enable monitor mode
+./wifi-bridge aircrack capture --iface wlan0mon --seconds 30   # passive capture
+./wifi-bridge aircrack inspect --capture audit-01.cap # targets + handshakes
+./wifi-bridge aircrack crack --capture audit-01.cap --wordlist words.txt --authorize
+./wifi-bridge aircrack deauth --iface wlan0mon --bssid <BSSID> --count 5 --authorize
+./wifi-bridge aircrack monitor stop --iface wlan0mon
+```
+
+Cracking and injection are denied unless you pass `--authorize`; see
+[docs/AIRCRACK.md](docs/AIRCRACK.md) for the full safety model and command set.
 
 ### 4. Secure module link (cross-device network management)
 
@@ -130,17 +146,19 @@ val bridge = UniversalWifiBridge(listOf(AndroidWifiAdapter(context)))
 | `bridge-transport` | Secure channel (PSK handshake, AES-256-GCM, replay protection), RPC link server/client, in-process module bus, latency stats. |
 | `bridge-tools-linux` | Adapters + parsers for nmcli, iw, iwctl, wpa_cli, connmanctl, iwconfig/iwlist, ip, rfkill. |
 | `bridge-tools-desktop` | Windows netsh and macOS networksetup/airport adapters + parsers. |
+| `bridge-tools-aircrack` | Full aircrack-ng suite bridge (22 tools): typed audit operations, authorization policy, pure parsers, universal scan adapter. |
 | `bridge-android` | Android WifiManager/ConnectivityManager adapter (API 24+, compile-verified against API 34). |
 | `bridge-universal` | Platform detection, tool registry, dispatcher with fallback/merging, simulator, RPC service surface. |
 | `bridge-daemon` | HTTP + SSE daemon, token security, web dashboard assets. |
 | `bridge-cli` | Unified command-line interface. |
-| `bridge-tests` | Zero-dependency test kit + 136 tests with captured tool-output fixtures. |
+| `bridge-tests` | Zero-dependency test kit + 181 tests with captured tool-output fixtures. |
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) — module design, routing, wire protocol, threading.
 - [Security](docs/SECURITY.md) — threat model, crypto design, operational guidance, limitations.
 - [Tool matrix](docs/TOOL-MATRIX.md) — every bridged tool, its capabilities and platform caveats.
+- [Aircrack-ng suite](docs/AIRCRACK.md) — full audit-suite bridge: safety model, tool matrix, CLI/API usage.
 - [API reference](docs/API.md) — Kotlin API, REST endpoints, RPC methods, JSON shapes.
 
 ## Platform support
@@ -163,6 +181,7 @@ val bridge = UniversalWifiBridge(listOf(AndroidWifiAdapter(context)))
 - **macOS 14+** removed `airport -s`; scanning there needs a CoreWLAN client (documented, not faked).
 - **Android** cannot force-disconnect or toggle the radio programmatically on 10+; the adapter returns `UNSUPPORTED` with the supported alternative instead of silently failing.
 - **netsh** output is localised on non-English Windows; parsers expect English labels.
+- **Aircrack-ng** is a security-audit toolkit: offensive operations are denied by default and require explicit authorization. The suite is parser-tested against captured output and API-verified, but not run against real radio hardware in CI (no monitor-mode NIC here). Use only on networks you own or are authorized to test.
 - The secure link provides mutual auth + confidentiality + integrity + replay protection, but **not forward secrecy** (PSK-based). Rotate keys periodically; see [SECURITY.md](docs/SECURITY.md).
 
 ## License

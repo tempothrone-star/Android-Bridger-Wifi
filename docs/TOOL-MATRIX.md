@@ -57,6 +57,30 @@ Parsers expect English column labels (netsh is localised).
 | `networksetup -list/removepreferredwirelessnetworks` | N F | |
 | `airport -z` | D | Disassociation when the utility exists. |
 
+## Aircrack-ng suite (security audit — Linux/macOS)
+
+22 binaries bridged with an authorization policy. Passive/CONFIG operations run
+freely; CRACKING and ACTIVE need explicit authorization. Full detail in
+[AIRCRACK.md](AIRCRACK.md).
+
+| Tool | Class | Capabilities | Notes |
+|---|---|---|---|
+| `airodump-ng` | PASSIVE | S I | Monitor-mode capture; hidden SSIDs + clients. Universal scan adapter, priority 30. Needs a monitor interface. |
+| `airmon-ng` | CONFIG | I | Monitor mode start/stop/check. |
+| `aircrack-ng` | CRACKING | — | WEP/WPA-PSK key recovery. Gated. |
+| `aireplay-ng` | ACTIVE | — | Deauth/fakeauth/ARP/injection test. Gated; infinite deauth refused. |
+| `airdecap-ng` | PASSIVE | — | Decrypt captures with a known key. |
+| `airdecloak-ng` | PASSIVE | — | Remove WEP cloaking. |
+| `airbase-ng` | ACTIVE | — | Soft AP. Gated. |
+| `airserv-ng` | CONFIG | — | Card-over-TCP server. |
+| `airtun-ng` | ACTIVE | — | 802.11 tunnel. Gated. |
+| `besside-ng` / `wesside-ng` / `easside-ng` / `tkiptun-ng` / `airventriloquist-ng` | ACTIVE | — | Automated attack/research tools. Gated. |
+| `packetforge-ng` / `ivstools` / `makeivs-ng` / `wpaclean` / `buddy-ng` / `besside-ng-crawler` / `airgraph-ng` | PASSIVE | — | Offline capture crafting/hygiene. |
+| `airodump-ng-oui-update` | CONFIG | — | OUI database refresh. |
+
+`S`=scan `I`=interfaces. The long tail is reachable via the class-gated generic
+`AircrackSuite.run(toolId, args)` / `wifi-bridge aircrack run <tool>`.
+
 ## Simulator
 
 | Backend | Capabilities | Notes |
@@ -65,7 +89,7 @@ Parsers expect English column labels (netsh is localised).
 
 ## Routing summary
 
-- **Scan:** best available tool (or merge across all with `--merge-scans`).
+- **Scan:** best available tool (or merge across all with `--merge-scans`). airodump-ng (priority 30) joins the chain only when a monitor interface is passed explicitly.
 - **Connect:** nmcli → iwctl → wpa_cli → connmanctl (open/known) → iw/iwconfig (open/WEP) → Android suggestions / netsh / networksetup.
 - **Radio:** rfkill → nmcli → connmanctl → netsh → networksetup (Android: panel intent).
 - **Interfaces:** merged across ip + iw + nmcli + iwctl + wpa_cli + platform APIs.

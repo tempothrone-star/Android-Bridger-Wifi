@@ -1,6 +1,10 @@
 package bridger.wifi.cli
 
 import bridger.wifi.core.*
+import bridger.wifi.exec.ProcessRunner
+import bridger.wifi.tools.aircrack.AircrackSuite
+import bridger.wifi.tools.aircrack.AuditPolicy
+import bridger.wifi.tools.aircrack.toJson
 import bridger.wifi.transport.LinkClient
 import bridger.wifi.transport.LinkKey
 import bridger.wifi.transport.LinkServer
@@ -37,6 +41,7 @@ fun main(args: Array<String>) {
             "serve" -> serve(opts)
             "link-server" -> linkServer(opts)
             "link-client" -> linkClient(opts, json)
+            "aircrack" -> cmdAircrack(args.drop(1), json)
             else -> withBridge(opts) { bridge ->
                 when (command) {
                     "tools" -> cmdTools(bridge, json)
@@ -257,6 +262,171 @@ private fun cmdForget(bridge: UniversalWifiBridge, opts: Map<String, String>, js
     }
 }
 
+// ---------------------------------------------------------------- aircrack
+
+/**
+ * `wifi-bridge aircrack <subcommand>` — the full aircrack-ng audit suite.
+ * Passive operations run freely; cracking and injection need --authorize.
+ */
+private fun cmdAircrack(args: List<String>, json: Boolean) {
+    val sub = args.firstOrNull() ?: throw IllegalArgumentException(
+        "aircrack expects a subcommand: tools|monitor|capture|inspect|crack|test|deauth|fakeauth|arp|decrypt|clean|decloak|run"
+    )
+    // Collect positionals after the subcommand (e.g. `monitor start`, `run airbase-ng …`).
+    val rest = args.drop(1)
+    val positionals = rest.filter { !it.startsWith("--") }
+    val opts = parseOpts(rest)
+    val authorized = opts.containsKey("authorize")
+    val policy = if (authorized) AuditPolicy.AUTHORIZED else AuditPolicy()
+    val suite = AircrackSuite(
+        runner = ProcessRunner(useSudo = opts.containsKey("sudo")),
+        policy = policy
+    )
+
+    fun <T> emit(result: BridgeResult<T>, toJson: (T) -> JsonValue, text: (T) -> String) {
+        when (result) {
+            is BridgeResult.Success -> if (json) println(Json.write(toJson(result.value))) else println(text(result.value))
+            is BridgeResult.Failure -> fail(result, json)
+        }
+    }
+
+    when (sub) {
+        "tools" -> {
+            val tools = suite.probeAll()
+            if (json) { println(Json.write(jsonArray(tools.map { it.toJson() }))); return }
+            println("%-24s %-9s %-10s %-9s %s".format("TOOL", "CLASS", "STATE", "VERSION", "PURPOSE"))
+            println("-".repeat(110))
+            for (t in tools) {
+                println("%-24s %-9s %-10s %-9s %s".format(
+                    t.descriptor.id.take(24), t.descriptor.auditClass.name.lowercase(),
+                    if (t.available) "available" else "missing", t.version ?: "-", t.descriptor.purpose))
+            }
+            val n = tools.count { it.available }
+            println()
+            println("$n/${tools.size} suite tools installed. ACTIVE/CRACKING operations require --authorize.")
+        }
+        "monitor" -> when (positionals.firstOrNull() ?: "list") {
+            "list" -> emit(suite.monitorInterfaces(), { jsonArray(it.map { m -> m.toJson() }) }, { list ->
+                list.joinToString("\n") { "%-12s %-8s %-16s %s".format(it.name, it.phy ?: "-", it.driver ?: "-", if (it.monitorMode) "MONITOR" else "managed") }
+                    .ifEmpty { "No wireless interfaces reported by airmon-ng." }
+            })
+            "start" -> {
+                val iface = opts["iface"] ?: throw IllegalArgumentException("monitor start needs --iface")
+                emit(suite.startMonitor(iface, opts["channel"]?.toIntOrNull()), { it.toJson() },
+                    { "Monitor mode: ${it.monitorInterface}${if (it.alreadyEnabled) " (already enabled)" else ""}" })
+            }
+            "stop" -> {
+                val iface = opts["iface"] ?: throw IllegalArgumentException("monitor stop needs --iface")
+                emit(suite.stopMonitor(iface), { jsonObject("ok" to true) }, { "Monitor mode stopped on $iface." })
+            }
+            "check" -> emit(suite.checkInterference(kill = opts.containsKey("kill")), { jsonArray(it.map { p -> p.toJson() }) }, { list ->
+                if (list.isEmpty()) "No interfering processes." else
+                    "Interfering processes:\n" + list.joinToString("\n") { "  ${it.pid}  ${it.name}" }
+            })
+            else -> throw IllegalArgumentException("monitor expects list|start|stop|check")
+        }
+        "capture" -> {
+            val iface = opts["iface"] ?: throw IllegalArgumentException("capture needs --iface <monitor interface>")
+            emit(
+                suite.capture(iface, seconds = opts["seconds"]?.toIntOrNull() ?: 15,
+                    channel = opts["channel"]?.toIntOrNull(), bssid = opts["bssid"], outputPrefix = opts["out"]),
+                { it.toJson() },
+                { cap ->
+                    val nets = cap.networks.joinToString("\n") { n ->
+                        "%-18s %-24s %-8s %-5s %-7s %s".format(n.bssid, n.ssid.ifEmpty { "<hidden>" }.take(24),
+                            n.security.name, n.channel ?: "-", n.powerDbm?.let { "$it dBm" } ?: "-", "${n.beacons} bcns / ${n.ivs} IVs")
+                    }
+                    "Networks (${cap.networks.size}):\n$nets\n\nClients (${cap.clients.size}):\n" +
+                        cap.clients.joinToString("\n") { c ->
+                            "  ${c.stationMac}  ${c.packets} pkts  ${c.bssid ?: "(probing)"}  ${c.probedEssids.joinToString(",").ifEmpty { "-" }}"
+                        } + "\n\nCapture files: ${cap.captureFiles.joinToString(", ")}"
+                }
+            )
+        }
+        "inspect" -> {
+            val file = opts["capture"] ?: throw IllegalArgumentException("inspect needs --capture <file>")
+            emit(suite.inspect(file), { jsonArray(it.map { n -> n.toJson() }) }, { list ->
+                list.joinToString("\n") { "%-18s %-24s %s".format(it.bssid, it.ssid.ifEmpty { "<hidden>" }, it.privacy) }
+                    .ifEmpty { "No crackable targets in capture." }
+            })
+        }
+        "crack" -> {
+            val file = opts["capture"] ?: throw IllegalArgumentException("crack needs --capture <file>")
+            emit(
+                suite.crack(file, wordlist = opts["wordlist"], bssid = opts["bssid"],
+                    timeoutMs = opts["timeout"]?.toLongOrNull() ?: 120_000),
+                { it.toJson() },
+                { r ->
+                    if (r.keyFound) "KEY FOUND: ${r.key}${r.asciiKey?.let { " (ASCII: $it)" } ?: ""}  [${r.ssid ?: r.bssid ?: "?"}]  ${r.durationMs} ms"
+                    else "Key not recovered (${r.packetsRead ?: 0} packets read, ${r.durationMs} ms). Try a larger wordlist."
+                }
+            )
+        }
+        "test" -> {
+            val iface = opts["iface"] ?: throw IllegalArgumentException("test needs --iface <monitor interface>")
+            emit(suite.injectionTest(iface, opts["bssid"]), { it.toJson() },
+                { if (it.success) "Injection is working." else "Injection test failed.\n${it.outputTail}" })
+        }
+        "deauth" -> {
+            val iface = opts["iface"] ?: throw IllegalArgumentException("deauth needs --iface")
+            val bssid = opts["bssid"] ?: throw IllegalArgumentException("deauth needs --bssid")
+            emit(suite.deauth(iface, bssid, client = opts["client"], count = opts["count"]?.toIntOrNull() ?: 5),
+                { it.toJson() },
+                { "Deauth: sent=${it.sent ?: "?"} acks=${it.acks ?: "?"} success=${it.success}" })
+        }
+        "fakeauth" -> {
+            val iface = opts["iface"] ?: throw IllegalArgumentException("fakeauth needs --iface")
+            val bssid = opts["bssid"] ?: throw IllegalArgumentException("fakeauth needs --bssid")
+            emit(suite.fakeAuth(iface, bssid, essid = opts["ssid"]), { it.toJson() },
+                { "Fake auth: success=${it.success} AID=${it.associationId ?: "-"}" })
+        }
+        "arp" -> {
+            val iface = opts["iface"] ?: throw IllegalArgumentException("arp needs --iface")
+            val bssid = opts["bssid"] ?: throw IllegalArgumentException("arp needs --bssid")
+            emit(suite.arpReplay(iface, bssid), { it.toJson() },
+                { "ARP replay: sent=${it.sent ?: 0} success=${it.success}" })
+        }
+        "decrypt" -> {
+            val file = opts["capture"] ?: throw IllegalArgumentException("decrypt needs --capture <file>")
+            emit(suite.decrypt(file, wepKey = opts["wep-key"], wpaPassphrase = opts["password"], ssid = opts["ssid"]),
+                { it.toJson() },
+                { "Decrypted: ${it.decryptedWpa ?: it.decryptedWep ?: 0} packets → ${it.outputFile ?: "(none)"}" })
+        }
+        "clean" -> {
+            val input = opts["capture"] ?: throw IllegalArgumentException("clean needs --capture <file>")
+            val output = opts["out"] ?: throw IllegalArgumentException("clean needs --out <file>")
+            emit(suite.cleanCapture(input, output), { jsonObject("ok" to true, "output" to output) },
+                { "Handshake-only capture written to $output" })
+        }
+        "decloak" -> {
+            val input = opts["capture"] ?: throw IllegalArgumentException("decloak needs --capture <file>")
+            val output = opts["out"] ?: throw IllegalArgumentException("decloak needs --out <file>")
+            val bssid = opts["bssid"] ?: throw IllegalArgumentException("decloak needs --bssid")
+            emit(suite.decloak(input, output, bssid), { jsonObject("ok" to true, "output" to output) },
+                { "Decloaked capture written to $output" })
+        }
+        "run" -> {
+            val tool = positionals.firstOrNull() ?: throw IllegalArgumentException("run needs a suite tool id (see `aircrack tools`)")
+            // Everything after the tool id is passed through verbatim, except
+            // bridge-level flags (--authorize/--sudo/--json) and valued opts
+            // (--timeout/--bssid) which are consumed by the bridge itself.
+            val toolArgs = ArrayList<String>()
+            var i = rest.indexOf(tool) + 1
+            while (i < rest.size) {
+                when (val token = rest[i]) {
+                    "--authorize", "--sudo", "--json" -> i++
+                    "--timeout", "--bssid" -> i += 2
+                    else -> { toolArgs.add(token); i++ }
+                }
+            }
+            emit(suite.run(tool, toolArgs, timeoutMs = opts["timeout"]?.toLongOrNull() ?: 30_000, target = opts["bssid"]),
+                { it.toJson() },
+                { "${it.tool}: exit=${it.exitCode}${if (it.timedOut) " (timed out — bounded run)" else ""}\n${it.stdout}${it.stderr}" })
+        }
+        else -> throw IllegalArgumentException("unknown aircrack subcommand: $sub")
+    }
+}
+
 // -------------------------------------------------------------------- serve
 
 private fun serve(opts: Map<String, String>) {
@@ -386,8 +556,24 @@ private fun printHelp() {
           serve [daemon options]    Run the HTTP/SSE daemon + web dashboard
           link-server --port P      Serve the secure module link (AES-256-GCM)
           link-client --host H --port P --method M [--params JSON]
+          aircrack <subcommand>     Full aircrack-ng audit suite (see below)
           version                   Print version
           help                      This help
+
+        Aircrack-ng subcommands (audit your own networks only):
+          aircrack tools                          Probe all 22 suite binaries
+          aircrack monitor list|start|stop|check  Monitor-mode control (--iface, --channel, --kill)
+          aircrack capture --iface mon0           Bounded passive capture (--seconds, --channel, --bssid, --out)
+          aircrack inspect --capture f.cap        List targets/handshakes in a capture
+          aircrack crack --capture f.cap          Key recovery (--wordlist, --bssid) — needs --authorize
+          aircrack test --iface mon0              Injection test — needs --authorize
+          aircrack deauth --iface mon0 --bssid B  Deauth frames (--client, --count) — needs --authorize
+          aircrack fakeauth --iface mon0 --bssid B  Fake authentication — needs --authorize
+          aircrack arp --iface mon0 --bssid B     ARP replay — needs --authorize
+          aircrack decrypt --capture f.cap        airdecap-ng (--wep-key | --password + --ssid)
+          aircrack clean --capture f.cap --out o.cap    wpaclean handshake extraction
+          aircrack decloak --capture f.cap --out o.cap --bssid B
+          aircrack run <tool> [args…]             Any other suite tool, class-gated (--authorize)
 
         Global options:
           --json                    Machine-readable JSON output

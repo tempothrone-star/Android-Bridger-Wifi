@@ -26,6 +26,7 @@ JVM_MODULES=(
   bridge-transport
   bridge-tools-linux
   bridge-tools-desktop
+  bridge-tools-aircrack
   bridge-universal
   bridge-daemon
   bridge-cli
@@ -37,9 +38,10 @@ declare -A DEPS=(
   [bridge-transport]="bridge-core"
   [bridge-tools-linux]="bridge-core bridge-exec"
   [bridge-tools-desktop]="bridge-core bridge-exec"
-  [bridge-universal]="bridge-core bridge-exec bridge-transport bridge-tools-linux bridge-tools-desktop"
-  [bridge-daemon]="bridge-core bridge-transport bridge-universal"
-  [bridge-cli]="bridge-core bridge-transport bridge-universal bridge-daemon"
+  [bridge-tools-aircrack]="bridge-core bridge-exec"
+  [bridge-universal]="bridge-core bridge-exec bridge-transport bridge-tools-linux bridge-tools-desktop bridge-tools-aircrack"
+  [bridge-daemon]="bridge-core bridge-exec bridge-transport bridge-tools-aircrack bridge-universal"
+  [bridge-cli]="bridge-core bridge-exec bridge-transport bridge-tools-aircrack bridge-universal bridge-daemon"
 )
 
 REQUESTED="${MODULES:-${JVM_MODULES[*]}}"

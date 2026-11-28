@@ -1,0 +1,8 @@
+10:30:00  Trying broadcast probe requests...
+10:30:00  Injection is working!
+10:30:02  Found 1 APs
+
+10:30:02  Trying directed probe requests...
+10:30:02  A0:B1:C2:D3:E4:F5 - channel: 6 - 'HomeNetwork'
+10:30:02  Ping (min/avg/max): 1.234ms/2.345ms/3.456ms Power: -48.00
+10:30:02  30/30: 100%

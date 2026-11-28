@@ -1,6 +1,9 @@
 package bridger.wifi.universal
 
 import bridger.wifi.core.*
+import bridger.wifi.exec.ProcessRunner
+import bridger.wifi.tools.aircrack.AircrackSuite
+import bridger.wifi.tools.aircrack.toJson
 import bridger.wifi.transport.ModuleService
 
 /**
@@ -12,8 +15,12 @@ class WifiModuleService(private val bridge: WifiBridge) : ModuleService {
 
     override fun methods(): List<String> = listOf(
         "ping", "methods", "tools", "scan", "connect", "disconnect", "status",
-        "interfaces", "signal", "radioState", "setRadio", "savedNetworks", "forgetNetwork"
+        "interfaces", "signal", "radioState", "setRadio", "savedNetworks", "forgetNetwork",
+        "aircrackTools"
     )
+
+    /** Read-only aircrack-ng suite probe. Active audit ops are local-only by design. */
+    private val auditSuite by lazy { AircrackSuite(ProcessRunner(useSudo = false)) }
 
     override fun handle(method: String, params: JsonValue.Obj): BridgeResult<JsonValue> = try {
         when (method) {
@@ -38,6 +45,7 @@ class WifiModuleService(private val bridge: WifiBridge) : ModuleService {
                     ?: return bridgeFailure(BridgeErrorCode.INVALID_REQUEST, "missing 'ssid'")
                 bridge.forgetNetwork(ssid).mapValue { JsonValue.Str("forgotten") }
             }
+            "aircrackTools" -> jsonArray(auditSuite.probeAll().map { it.toJson() }).asSuccess()
             else -> bridgeFailure(BridgeErrorCode.UNSUPPORTED, "unknown method '$method'")
         }
     } catch (e: IllegalArgumentException) {

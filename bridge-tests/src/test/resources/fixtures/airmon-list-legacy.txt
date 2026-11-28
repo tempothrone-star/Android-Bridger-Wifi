@@ -1,0 +1,5 @@
+Interface	Chipset		Driver
+
+wlan0		Intel 8265	iwlwifi - [phy0]
+				(monitor mode enabled)
+wlan1		RT5370		rt2800usb - [phy1]

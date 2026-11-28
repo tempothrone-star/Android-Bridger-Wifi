@@ -1,0 +1,9 @@
+Found 3 processes that could cause trouble.
+Kill them using 'airmon-ng check kill' before putting
+the card in monitor mode, they will interfere by changing channels
+and sometimes putting the interface back in managed mode
+
+    PID Name
+    623 NetworkManager
+    741 wpa_supplicant
+   1234 dhclient

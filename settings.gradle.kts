@@ -21,6 +21,7 @@ include(
     ":bridge-transport",
     ":bridge-tools-linux",
     ":bridge-tools-desktop",
+    ":bridge-tools-aircrack",
     ":bridge-universal",
     ":bridge-daemon",
     ":bridge-cli",

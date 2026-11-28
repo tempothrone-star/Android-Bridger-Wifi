@@ -1,0 +1,5 @@
+10:20:01  Waiting for beacon frame (BSSID: A0:B1:C2:D3:E4:F5) on channel 6
+10:20:01  Sending Authentication Request (Open System) [ACK]
+10:20:01  Authentication successful
+10:20:01  Sending Association Request [ACK]
+10:20:01  Association successful :-) (AID: 1)

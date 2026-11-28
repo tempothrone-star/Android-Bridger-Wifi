@@ -101,7 +101,13 @@ Base: `http://<host>:<port>`. Auth: none on loopback/demo; `Authorization: Beare
 | GET | `/api/saved` | — | `[SavedNetwork]` |
 | POST | `/api/forget` | `{"ssid": …}` | `"forgotten"` |
 | GET | `/api/link` | — | link stats (when enabled) |
+| GET | `/api/aircrack/tools` | — | 22-tool aircrack-ng inventory (class, purpose, availability) |
+| GET | `/api/aircrack/monitor` | — | airmon-ng interface list (read-only) |
 | GET | `/api/events` | SSE | `hello`, then `wifi.event` frames + heartbeats |
+
+Aircrack-ng **active operations (capture/crack/injection) are intentionally not
+exposed over HTTP or RPC** — they are local CLI/library calls gated by an
+explicit authorization policy. See [AIRCRACK.md](AIRCRACK.md).
 
 Result envelope: `{"ok": true, "result": …}` or `{"ok": false, "error": "<BridgeErrorCode>", "message": …, "detail": …}`. HTTP status: 200 success, 400 invalid request, 401 unauthorized, 404 not found, 501 unsupported, 502 tool failure.
 
@@ -117,7 +123,7 @@ curl -N localhost:8090/api/events        # SSE stream
 
 Transport: TCP, PSK handshake + AES-256-GCM records (see [ARCHITECTURE.md](ARCHITECTURE.md)). Methods mirror the facade:
 
-`ping`, `methods`, `tools`, `scan`, `connect`, `disconnect`, `status`, `interfaces`, `signal`, `radioState`, `setRadio`, `savedNetworks`, `forgetNetwork`.
+`ping`, `methods`, `tools`, `scan`, `connect`, `disconnect`, `status`, `interfaces`, `signal`, `radioState`, `setRadio`, `savedNetworks`, `forgetNetwork`, `aircrackTools` (read-only suite inventory).
 
 ```kotlin
 val client = LinkClient(host, port, LinkKey.fromHex(keyHex), clientId = "android-app")
@@ -134,12 +140,18 @@ Request: `{id, method, params}`. Response: `{id, ok, result}` or `{id, ok:false,
 ```
 wifi-bridge <command> [options]
   tools | scan | status | interfaces | signal | connect | disconnect |
-  radio [on|off] | saved | forget | serve | link-server | link-client | version | help
+  radio [on|off] | saved | forget | serve | link-server | link-client |
+  aircrack <subcommand> | version | help
 ```
 
 Global: `--json --demo --sudo --iface I --merge-scans --timeout MS`.
 Connect: `--ssid S [--password P] [--bssid B] [--hidden] [--security TYPE]`.
 Link: `--key-file PATH | --key HEX | --passphrase PW`, `--host H --port P --method M [--params JSON]`.
+
+Aircrack subcommands: `tools`, `monitor list|start|stop|check`, `capture`,
+`inspect`, `crack`, `test`, `deauth`, `fakeauth`, `arp`, `decrypt`, `clean`,
+`decloak`, `run <tool> [args…]`. CRACKING/ACTIVE operations require
+`--authorize`; full reference in [AIRCRACK.md](AIRCRACK.md).
 
 Exit codes: 0 success, 1 operation failure, 2 usage error.
 

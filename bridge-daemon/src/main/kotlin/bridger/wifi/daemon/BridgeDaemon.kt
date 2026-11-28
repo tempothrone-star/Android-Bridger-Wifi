@@ -1,6 +1,9 @@
 package bridger.wifi.daemon
 
 import bridger.wifi.core.*
+import bridger.wifi.exec.ProcessRunner
+import bridger.wifi.tools.aircrack.AircrackSuite
+import bridger.wifi.tools.aircrack.toJson
 import bridger.wifi.transport.LinkKey
 import bridger.wifi.transport.LinkServer
 import bridger.wifi.transport.ModuleBus
@@ -44,6 +47,8 @@ class BridgeDaemon(
 ) {
     private lateinit var server: HttpServer
     private var linkServer: LinkServer? = null
+    /** Read-only aircrack-ng suite probe (default policy: no cracking/injection). */
+    private val auditSuite = AircrackSuite(ProcessRunner(useSudo = false))
     private val sseClients = CopyOnWriteArrayList<SseClient>()
     private val startedAt = System.currentTimeMillis()
     private val requestCount = AtomicLong(0)
@@ -232,6 +237,15 @@ class BridgeDaemon(
                     ))
                 }
             }
+
+            // Aircrack-ng suite: READ-ONLY probes over HTTP. Active audit
+            // operations (capture/crack/injection) are deliberately CLI/API
+            // only — they need local authorization, never a remote trigger.
+            route == "aircrack/tools" && method == "GET" ->
+                respondResult(exchange, auditSuite.probeAll().asSuccess()) { jsonArray(it.map { t -> t.toJson() }) }
+
+            route == "aircrack/monitor" && method == "GET" ->
+                respondResult(exchange, auditSuite.monitorInterfaces()) { jsonArray(it.map { m -> m.toJson() }) }
 
             route == "events" && method == "GET" -> serveSse(exchange)
 

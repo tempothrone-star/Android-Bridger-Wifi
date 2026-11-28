@@ -12,4 +12,5 @@ dependencies {
     api(project(":bridge-transport"))
     api(project(":bridge-tools-linux"))
     api(project(":bridge-tools-desktop"))
+    api(project(":bridge-tools-aircrack"))
 }

@@ -2,6 +2,7 @@ package bridger.wifi.universal
 
 import bridger.wifi.core.*
 import bridger.wifi.exec.ProcessRunner
+import bridger.wifi.tools.aircrack.AirodumpAdapter
 import bridger.wifi.tools.desktop.MacosAdapter
 import bridger.wifi.tools.desktop.NetshAdapter
 import bridger.wifi.tools.linux.LinuxToolCatalog
@@ -261,9 +262,16 @@ class UniversalWifiBridge(
             )
             val adapters = ArrayList<WifiToolAdapter>()
             when (PlatformDetector.current()) {
-                Platform.LINUX -> adapters.addAll(LinuxToolCatalog.all(runner, config.defaultInterface))
+                Platform.LINUX -> {
+                    adapters.addAll(LinuxToolCatalog.all(runner, config.defaultInterface))
+                    // Passive aircrack-ng scanner (monitor-mode specialist, low priority).
+                    adapters.add(AirodumpAdapter(runner, defaultMonitorInterface = config.defaultInterface))
+                }
                 Platform.WINDOWS -> adapters.add(NetshAdapter(runner))
-                Platform.MACOS -> adapters.add(MacosAdapter(runner, defaultInterface = config.defaultInterface))
+                Platform.MACOS -> {
+                    adapters.add(MacosAdapter(runner, defaultInterface = config.defaultInterface))
+                    adapters.add(AirodumpAdapter(runner, defaultMonitorInterface = config.defaultInterface))
+                }
                 Platform.ANDROID -> { /* app supplies AndroidWifiAdapter(context) */ }
                 Platform.UNKNOWN -> {}
             }

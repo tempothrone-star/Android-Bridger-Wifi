@@ -11,9 +11,11 @@
 ## Module graph
 
 ```
-bridge-core  ◄── bridge-exec ◄── bridge-tools-linux ◄──
+bridge-core  ◄── bridge-exec ◄── bridge-tools-linux ◄───
      ▲              ▲                                  │
-     │              └────── bridge-tools-desktop ◄─────┤
+     │              ├────── bridge-tools-desktop ◄─────┤
+     │              │                                  │
+     │              └────── bridge-tools-aircrack ◄────┤
      │                                                 │
      ├── bridge-transport ◄────────────────────────────┤
      │                                                 │
@@ -28,7 +30,7 @@ bridge-core  ◄── bridge-exec ◄── bridge-tools-linux ◄──
 - **bridge-core** — `WifiBridge` / `WifiToolAdapter` contracts, models (`WifiNetwork`, `WifiInterface`, `ConnectionInfo`, `SignalQuality`, `SavedNetwork`, `WifiEvent`), `BridgeResult<T>` + `BridgeErrorCode`, capability enum, JSON codec, `SignalMath`, `SecurityClassifier`, canonical JSON serializers.
 - **bridge-exec** — `ProcessRunner`: hard timeouts, concurrent stdout/stderr draining (no pipe deadlock), `sudo -n` prefixing, PATH resolution without `which`, deterministic `LC_ALL=C`. `TextParse`: ANSI stripping, nmcli terse splitting, quality math.
 - **bridge-transport** — `BridgeCrypto` (HKDF, AES-GCM, HMAC, PBKDF2), `FrameCodec`, `SecureChannel`, `LinkHandshake`, `LinkServer`/`LinkClient`, `ModuleBus`, `LinkStats`.
-- **bridge-tools-*** — one adapter + one pure parser object per tool. Parsers are static functions over captured output, which is what the fixture tests exercise.
+- **bridge-tools-*** — one adapter + one pure parser object per tool. Parsers are static functions over captured output, which is what the fixture tests exercise. `bridge-tools-aircrack` additionally carries an `AuditPolicy` gate (CRACKING/ACTIVE operations denied by default) and a class-gated generic runner covering all 22 aircrack-ng binaries; its `AirodumpAdapter` joins the universal scan chain at low priority and never enables monitor mode implicitly.
 - **bridge-universal** — `PlatformDetector`, `ToolRegistry`, `UniversalWifiBridge` (routing/fallback/merging/events/async), `SimulatedWifiAdapter`, `WifiModuleService`.
 - **bridge-daemon** — `com.sun.net.httpserver` based REST + SSE server with token security and the static dashboard. JVM-only by design (Android apps are link clients or embed the bridge directly).
 - **bridge-cli** — argument parsing and human/JSON renderers over the same facade.

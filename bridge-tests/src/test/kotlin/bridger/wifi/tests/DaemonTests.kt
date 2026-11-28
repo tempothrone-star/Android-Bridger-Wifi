@@ -178,6 +178,30 @@ val daemonSuite = suite("daemon: HTTP + SSE integration") {
         }
     }
 
+    test("aircrack suite endpoints are read-only probes") {
+        val (daemon, bridge) = daemonWithSim()
+        try {
+            val port = daemon.actualPort
+            val tools = get(port, "/api/aircrack/tools")
+            assertEquals(200, tools.statusCode())
+            val body = Json.parseObject(tools.body())
+            assertEquals(true, body.bool("ok"))
+            val arr = body.arr("result")!!
+            assertEquals(22, arr.size)
+            val first = arr[0] as JsonValue.Obj
+            assertNotNull(first.string("auditClass"))
+            assertNotNull(first.string("purpose"))
+            // Monitor listing: 200 where airmon-ng exists, 502 (TOOL_MISSING) otherwise.
+            val monitor = get(port, "/api/aircrack/monitor")
+            assertTrue(monitor.statusCode() == 200 || monitor.statusCode() == 502)
+            // No active audit operations are exposed over HTTP.
+            assertEquals(404, post(port, "/api/aircrack/deauth", "{}").statusCode())
+            assertEquals(404, post(port, "/api/aircrack/crack", "{}").statusCode())
+        } finally {
+            daemon.stop(); bridge.close()
+        }
+    }
+
     test("secure link can run alongside the daemon") {
         val bridge = UniversalWifiBridge(listOf(SimulatedWifiAdapter(latencyMs = 0)))
         val key = bridger.wifi.transport.LinkKey.generate()

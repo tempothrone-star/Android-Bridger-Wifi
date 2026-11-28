@@ -1,0 +1,16 @@
+BSSID, First time seen, Last time seen, channel, Speed, Privacy, Cipher, Authentication, Power, # beacons, # IV, LAN IP, ID-length, ESSID, Key
+
+A0:B1:C2:D3:E4:F5, 2026-11-28 09:58:01, 2026-11-28 10:02:44,  6, 270, WPA2, CCMP, PSK, -48,      412,        0,   0.  0.  0.  0,  11, HomeNetwork, 
+AA:BB:CC:DD:EE:02, 2026-11-28 09:58:03, 2026-11-28 10:02:40, 149, 866, WPA3, CCMP, SAE, -61,      380,        0,   0.  0.  0.  0,   9, Office-5G, 
+AA:BB:CC:DD:EE:03, 2026-11-28 09:58:05, 2026-11-28 10:02:41, 44, 866, WPA2, CCMP, MGT, -63,      355,        0,   0.  0.  0.  0,   7, CorpNet, 
+AA:BB:CC:DD:EE:04, 2026-11-28 09:58:07, 2026-11-28 10:02:39,  9,  54, WEP, WEP, , -78,      290,     1523,   0.  0.  0.  0,   8, LegacyAP, 
+AA:BB:CC:DD:EE:01, 2026-11-28 09:58:09, 2026-11-28 10:02:42,  1,  54, OPN, , , -72,      301,        0,   0.  0.  0.  0,   8, FreeWiFi, 
+11:22:33:44:55:77, 2026-11-28 09:59:11, 2026-11-28 10:02:43, 11, 130, WPA2, CCMP, PSK, -66,      288,        0,   0.  0.  0.  0,  17, Cafe, Guest WiFi, 
+11:22:33:44:55:88, 2026-11-28 09:59:20, 2026-11-28 10:02:44,  6,  -1, WPA2, CCMP, PSK, -80,      120,        0,   0.  0.  0.  0,   0, , 
+11:22:33:44:55:99, 2026-11-28 09:59:30, 2026-11-28 10:02:45, 36, 866, WPA2 WPA, CCMP TKIP, PSK, -58,      260,        0,   0.  0.  0.  0,  12, TransitionNet, 
+
+Station MAC, First time seen, Last time seen, Power, # packets, BSSID, Probed ESSIDs
+
+DE:AD:BE:EF:00:01, 2026-11-28 09:58:30, 2026-11-28 10:02:40, -55,      812, A0:B1:C2:D3:E4:F5, HomeNetwork
+DE:AD:BE:EF:00:02, 2026-11-28 09:59:00, 2026-11-28 10:02:38, -62,      233, AA:BB:CC:DD:EE:02, Office-5G
+DE:AD:BE:EF:00:03, 2026-11-28 10:00:10, 2026-11-28 10:02:44, -70,       45, (not associated), FreeWiFi,HomeNetwork-5G

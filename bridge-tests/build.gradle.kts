@@ -12,6 +12,7 @@ dependencies {
     testImplementation(project(":bridge-transport"))
     testImplementation(project(":bridge-tools-linux"))
     testImplementation(project(":bridge-tools-desktop"))
+    testImplementation(project(":bridge-tools-aircrack"))
     testImplementation(project(":bridge-universal"))
     testImplementation(project(":bridge-daemon"))
     testImplementation(project(":bridge-cli"))

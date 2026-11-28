@@ -1,0 +1,17 @@
+Reading packets, please wait...
+Opening audit-01.cap
+Read 48213 packets.
+
+   #  BSSID              ESSID                     Encryption
+
+   1  A0:B1:C2:D3:E4:F5  HomeNetwork               WPA (1 handshake)
+
+Choosing first network as target.
+
+                               Aircrack-ng 1.7
+
+      [00:04:51] 1432493 keys tested (812.55 k/s)
+
+                               KEY NOT FOUND
+
+      Passphrase not in dictionary
