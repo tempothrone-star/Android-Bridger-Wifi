@@ -1,0 +1,62 @@
+BSS a0:b1:c2:d3:e4:f5(on wlan0)
+	TSF: 0x0000019a3b2c1d0e usec (1832d, 04:11:22)
+	freq: 2437
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortPreamble ShortSlotTime (0x0431)
+	signal: -54.00 dBm
+	last seen: 104 ms ago
+	SSID: HomeNetwork
+	DS Parameter set: channel 6
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC (0x000c)
+BSS 11:22:33:44:55:66(on wlan0)
+	freq: 2462
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortPreamble (0x0421)
+	signal: -67.00 dBm
+	last seen: 210 ms ago
+	SSID: CoffeeShop Guest
+	WPA:	 * Version: 1
+		 * Group cipher: TKIP
+		 * Pairwise ciphers: TKIP CCMP
+		 * Authentication suites: PSK
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+BSS aa:bb:cc:dd:ee:01(on wlan0)
+	freq: 2412
+	capability: ESS ShortPreamble (0x0401)
+	signal: -72.00 dBm
+	last seen: 300 ms ago
+	SSID: FreeWiFi
+BSS aa:bb:cc:dd:ee:02(on wlan0)
+	freq: 5180
+	capability: ESS Privacy (0x0411)
+	signal: -48.00 dBm
+	last seen: 80 ms ago
+	SSID: Office-5G
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: SAE
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC (0x000c)
+BSS aa:bb:cc:dd:ee:03(on wlan0)
+	freq: 5220
+	capability: ESS Privacy (0x0411)
+	signal: -61.00 dBm
+	last seen: 150 ms ago
+	SSID: CorpNet
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: IEEE 802.1X
+BSS aa:bb:cc:dd:ee:04(on wlan0)
+	freq: 2452
+	capability: ESS Privacy (0x0411)
+	signal: -80.00 dBm
+	last seen: 500 ms ago
+	SSID: LegacyAP

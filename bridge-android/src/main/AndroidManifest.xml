@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android-Bridger-Wifi library manifest.
+  Permissions are intentionally NOT declared here: consuming apps declare what
+  they need (see bridger.wifi.android.AndroidPermissions for guidance).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

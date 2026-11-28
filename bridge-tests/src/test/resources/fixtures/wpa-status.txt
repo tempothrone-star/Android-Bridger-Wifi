@@ -1,0 +1,14 @@
+bssid=a0:b1:c2:d3:e4:f5
+freq=2437
+ssid=HomeNetwork
+id=0
+mode=station
+wifi_generation=4
+pairwise_cipher=CCMP
+group_cipher=CCMP
+key_mgmt=WPA2-PSK
+wpa_state=COMPLETED
+ip_address=192.168.1.42
+p2p_device_address=a0:b1:c2:d3:e4:f5
+address=a0:b1:c2:d3:e4:f5
+uuid=572cf82f-c957-5653-9b16-85f0d20e2f9a

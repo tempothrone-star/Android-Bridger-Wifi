@@ -1,0 +1,5 @@
+HomeNetwork:802-11-wireless
+Wired connection 1:802-3-ethernet
+CoffeeShop Guest:802-11-wireless
+Office-5G:802-11-wireless
+docker0:bridge

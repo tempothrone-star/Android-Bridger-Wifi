@@ -1,0 +1,4 @@
+                                Devices
+Name                Address               Powered   Adapter   Mode
+wlan0               a0:b1:c2:d3:e4:f5     on        phy0      station
+wlan1               a0:b1:c2:d3:e4:f6     off       phy1      ap

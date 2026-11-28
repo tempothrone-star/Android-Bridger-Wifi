@@ -1,0 +1,2 @@
+ID TYPE DEVICE      SOFT      HARD
+ 0 wlan phy0        unblocked unblocked

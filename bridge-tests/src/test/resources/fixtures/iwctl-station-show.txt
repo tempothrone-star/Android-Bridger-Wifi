@@ -1,0 +1,8 @@
+                            Station: wlan0
+Settable  Property              Value
+          Scanning              no
+          State                 connected
+          Connected network     HomeNetwork
+          IPv4 address          192.168.1.42
+          IPv6 address          fe80::a2b1:c2ff:fed3:e4f5
+          RSSI                  -54

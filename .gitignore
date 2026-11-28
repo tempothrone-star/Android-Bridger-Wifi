@@ -1,0 +1,29 @@
+# Build outputs
+build/
+out/
+dist/
+*.class
+*.log
+
+# Gradle
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local toolchain (never commit binaries)
+.toolchain/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Secrets — bridge pre-shared keys must never be committed
+*.psk
+*.key
+bridge-secret.txt

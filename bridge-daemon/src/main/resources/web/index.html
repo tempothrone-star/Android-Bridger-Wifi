@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android-Bridger-Wifi — Universal WiFi Bridge</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📶</text></svg>">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">📶</div>
+    <div class="title">
+      <h1>Android-Bridger-Wifi</h1>
+      <p>Universal WiFi Bridge — one Kotlin API over every network tool</p>
+    </div>
+    <div class="badges">
+      <span class="badge" id="mode-badge"><span class="dot"></span><span id="mode-text">…</span></span>
+      <span class="badge" id="platform-badge">…</span>
+      <span class="badge" id="version-badge">…</span>
+      <span class="badge" id="sse-badge"><span class="dot" id="sse-dot"></span><span id="sse-text">events</span></span>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="card">
+      <div class="label">Connection</div>
+      <div class="value"><span class="dot" id="conn-dot" style="background:#3a4a68"></span><span id="conn-ssid">—</span></div>
+      <div class="sub" id="conn-bssid">not connected</div>
+    </div>
+    <div class="card">
+      <div class="label">Signal</div>
+      <div class="value"><span class="signal-big" id="signal-pct">—</span><span class="bars" id="conn-bars" data-level="0"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="sub" id="signal-rssi">no link</div>
+    </div>
+    <div class="card">
+      <div class="label">Network</div>
+      <div class="value" style="font-size:18px" id="net-ip">—</div>
+      <div class="sub" id="net-detail">no address</div>
+    </div>
+    <div class="card">
+      <div class="label">Link</div>
+      <div class="value" style="font-size:18px" id="link-speed">—</div>
+      <div class="sub" id="link-band">no association</div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <button class="primary" id="btn-scan">⟳&nbsp; Scan networks</button>
+    <button id="btn-disconnect" class="danger">Disconnect</button>
+    <button id="btn-refresh-tools">Refresh tools</button>
+    <label class="switch" title="Toggle the WiFi radio">
+      <input type="checkbox" id="radio-toggle">
+      <span class="track"></span>
+      <span>Radio</span>
+    </label>
+    <span class="spacer"></span>
+    <span class="hint" id="scan-meta">idle</span>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Nearby networks</h2>
+          <span class="count" id="net-count"></span>
+          <span class="right hint" id="scan-sources"></span>
+        </div>
+        <div class="panel-body" id="networks-body">
+          <div class="empty">Press <b>Scan networks</b> to discover nearby WiFi.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Module latency</h2><span class="count" id="latency-meta"></span></div>
+        <div class="latency-row">
+          <canvas id="latency-canvas" width="600" height="42"></canvas>
+          <span class="latency-val" id="latency-val">— ms</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Bridged tools</h2>
+          <span class="count" id="tool-count"></span>
+        </div>
+        <div class="panel-body" id="tools-body"><div class="empty">probing…</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Saved networks</h2><span class="count" id="saved-count"></span></div>
+        <div class="panel-body" id="saved-body"><div class="empty">…</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Live events</h2><span class="count">SSE</span></div>
+        <div class="events" id="events-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Unified Kotlin bridge · secure module link (AES-256-GCM + PSK) ·
+    <code>nmcli · iw · iwctl · wpa_cli · connmanctl · iwconfig · ip · rfkill · WifiManager · netsh · networksetup</code>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="connect-modal">
+  <div class="modal">
+    <h3>Connect to <span id="modal-ssid"></span></h3>
+    <div class="sub" id="modal-security"></div>
+    <div class="field" id="passphrase-field">
+      <label for="passphrase">Passphrase</label>
+      <input type="password" id="passphrase" placeholder="8–63 characters" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button id="modal-cancel">Cancel</button>
+      <button class="primary" id="modal-connect">Connect</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>

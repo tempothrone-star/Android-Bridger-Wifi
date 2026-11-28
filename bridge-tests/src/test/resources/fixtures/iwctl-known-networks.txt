@@ -1,0 +1,5 @@
+                             Known networks
+      Name                Security  Last connected  Hidden  Autoconnect
+      HomeNetwork         psk       2 hours ago     no      yes
+      CoffeeShop Guest    psk       3 days ago      no      no
+      FreeWiFi            open      1 week ago      no      yes

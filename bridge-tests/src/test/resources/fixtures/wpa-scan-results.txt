@@ -1,0 +1,7 @@
+bssid / frequency / signal level / flags / ssid
+a0:b1:c2:d3:e4:f5	2437	-54	[WPA2-PSK-CCMP][ESS][CURRENT]	HomeNetwork
+11:22:33:44:55:66	2462	-67	[WPA-PSK-TKIP][WPA2-PSK-CCMP][ESS]	CoffeeShop Guest
+aa:bb:cc:dd:ee:01	2412	-72	[ESS]	FreeWiFi
+aa:bb:cc:dd:ee:02	5180	-48	[RSN-SAE-CCMP][ESS]	Office-5G
+aa:bb:cc:dd:ee:03	5220	-61	[WPA2-EAP-CCMP][ESS]	CorpNet
+aa:bb:cc:dd:ee:04	2452	-80	[WEP][ESS]	LegacyAP

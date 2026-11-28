@@ -1,0 +1,7 @@
+*:A0\:B1\:C2\:D3\:E4\:F5:HomeNetwork:Infra:6:2437 MHz:270 Mbit/s:78:▂▄▆█:WPA2
+ :11\:22\:33\:44\:55\:66:CoffeeShop Guest:Infra:11:2462 MHz:130 Mbit/s:55:▂▄__:WPA1 WPA2
+ :AA\:BB\:CC\:DD\:EE\:01:FreeWiFi:Infra:1:2412 MHz:54 Mbit/s:40:▂___:--
+ :AA\:BB\:CC\:DD\:EE\:02:Office-5G:Infra:36:5180 MHz:866 Mbit/s:82:▂▄█:WPA3
+ :AA\:BB\:CC\:DD\:EE\:03:CorpNet:Infra:44:5220 MHz:400 Mbit/s:66:▂▄▆_:802.1X
+ :AA\:BB\:CC\:DD\:EE\:04:LegacyAP:Infra:9:2452 MHz:54 Mbit/s:30:▂___:WEP
+ :AA\:BB\:CC\:DD\:EE\:05:Hidden\:Net:Infra:149:5745 MHz:300 Mbit/s:71:▂▄__:WPA2

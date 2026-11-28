@@ -1,0 +1,34 @@
+wlan0     Scan completed :
+          Cell 01 - Address: A0:B1:C2:D3:E4:F5
+                    Channel:6
+                    Frequency:2.437 GHz (Channel 6)
+                    Quality=58/70  Signal level=-52 dBm
+                    Encryption key:on
+                    ESSID:"HomeNetwork"
+                    Bit Rates:54 Mb/s
+                    IE: IEEE 802.11i/WPA2 Version 1
+                        Group Cipher : CCMP
+                        Pairwise Ciphers (1) : CCMP
+                        Authentication Suites (1) : PSK
+          Cell 02 - Address: 11:22:33:44:55:66
+                    Channel:11
+                    Frequency:2.462 GHz (Channel 11)
+                    Quality=44/70  Signal level=-66 dBm
+                    Encryption key:on
+                    ESSID:"CoffeeShop Guest"
+                    IE: WPA Version 1
+                        Group Cipher : TKIP
+                        Pairwise Ciphers (2) : TKIP CCMP
+                        Authentication Suites (1) : PSK
+          Cell 03 - Address: AA:BB:CC:DD:EE:01
+                    Channel:1
+                    Frequency:2.412 GHz (Channel 1)
+                    Quality=30/70  Signal level=-80 dBm
+                    Encryption key:off
+                    ESSID:"FreeWiFi"
+          Cell 04 - Address: AA:BB:CC:DD:EE:04
+                    Channel:9
+                    Frequency:2.452 GHz (Channel 9)
+                    Quality=20/70  Signal level=-88 dBm
+                    Encryption key:on
+                    ESSID:"LegacyAP"

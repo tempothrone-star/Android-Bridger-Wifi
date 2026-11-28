@@ -1,0 +1,4 @@
+network id / ssid / bssid / flags
+0	HomeNetwork	any	[CURRENT]
+1	CoffeeShop Guest	any
+2	FreeWiFi	any	[DISABLED]

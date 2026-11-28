@@ -1,0 +1,11 @@
+Connected to a0:b1:c2:d3:e4:f5 (on wlan0)
+	SSID: HomeNetwork
+	freq: 2437
+	RX: 152340 bytes (1204 packets)
+	TX: 42310 bytes (387 packets)
+	signal: -54 dBm
+	rx bitrate: 144.4 MBit/s MCS 15 short GI
+	tx bitrate: 144.4 MBit/s MCS 15 short GI
+	bss flags:	short-preamble short-slot-time
+	dtim period:	1
+	beacon int:	100

@@ -1,0 +1,15 @@
+Hardware Port: Ethernet
+Device: en1
+Ethernet Address: a0:b1:c2:d3:e4:f0
+
+Hardware Port: Wi-Fi
+Device: en0
+Ethernet Address: a0:b1:c2:d3:e4:f5
+
+Hardware Port: Bluetooth PAN
+Device: en2
+Ethernet Address: a0:b1:c2:d3:e4:f1
+
+Hardware Port: Thunderbolt 1
+Device: en3
+Ethernet Address: a0:b1:c2:d3:e4:f2

@@ -1,0 +1,12 @@
+wlan0     IEEE 802.11  ESSID:"HomeNetwork"
+          Mode:Managed  Frequency:2.437 GHz  Access Point: A0:B1:C2:D3:E4:F5
+          Bit Rate=144.4 Mb/s   Tx-Power=20 dBm
+          Retry short limit:7   RTS thr:off   Fragment thr:off
+          Power Management:on
+          Link Quality=58/70  Signal level=-52 dBm
+          Rx invalid nwid:0  Rx invalid crypt:0  Rx invalid frag:0
+          Tx excessive retries:0  Invalid misc:42   Missed beacon:0
+
+eth0      no wireless extensions.
+
+lo        no wireless extensions.

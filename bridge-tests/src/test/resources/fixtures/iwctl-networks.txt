@@ -1,0 +1,7 @@
+                               Available networks
+      Network name                    Security  Signal
+      HomeNetwork                     psk       ****
+      CoffeeShop Guest                psk       ***
+      FreeWiFi                        open      **
+      Office-5G                       psk       ****
+      CorpNet                         8021x     ***

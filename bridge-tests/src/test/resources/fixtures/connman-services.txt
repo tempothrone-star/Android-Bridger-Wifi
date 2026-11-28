@@ -1,0 +1,4 @@
+*AO HomeNetwork            wifi_a0b1c2d3e4f5_486f6d654e6574776f726b_managed_psk
+    CoffeeShop Guest       wifi_a0b1c2d3e4f5_436f6666656553686f70204775657374_managed_psk
+    FreeWiFi               wifi_a0b1c2d3e4f5_4672656557694669_managed_none
+*AR Wired                  ethernet_a0b1c2d3e4f5_cable

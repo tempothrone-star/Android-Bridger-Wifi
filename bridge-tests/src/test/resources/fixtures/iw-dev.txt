@@ -1,0 +1,15 @@
+phy#0
+	Interface wlan0
+		ifindex 3
+		wdev 0x1
+		addr a0:b1:c2:d3:e4:f5
+		ssid HomeNetwork
+		type managed
+		channel 6 (2437 MHz), width: 20 MHz, center1: 2437 MHz
+		txpower 20.00 dBm
+	Interface wlan1
+		ifindex 4
+		wdev 0x2
+		addr a0:b1:c2:d3:e4:f6
+		type monitor
+		txpower 20.00 dBm

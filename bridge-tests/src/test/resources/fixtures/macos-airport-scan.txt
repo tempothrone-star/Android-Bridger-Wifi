@@ -1,0 +1,6 @@
+                            SSID BSSID             RSSI CHANNEL HT CC SECURITY (auth/unicast/group)
+                        HomeNetwork a0:b1:c2:d3:e4:f5 -54  6       Y  -- WPA2(PSK/AES/AES)
+                    CoffeeShop Guest 11:22:33:44:55:66 -67  11      Y  -- WPA(PSK/TKIP/TKIP)
+                           FreeWiFi aa:bb:cc:dd:ee:01 -72  1       Y  -- NONE
+                          Office-5G aa:bb:cc:dd:ee:02 -48  36      Y  -- WPA2(PSK/AES/AES)
+                           CorpNet aa:bb:cc:dd:ee:03 -61  44      Y  -- WPA2(EAP/AES/AES)

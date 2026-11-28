@@ -1,0 +1,35 @@
+Interface name : Wi-Fi
+There are 3 networks currently visible.
+
+SSID 1 : HomeNetwork
+    Network type            : Infrastructure
+    Authentication          : WPA2-Personal
+    Encryption              : CCMP
+    BSSID 1                 : a0:b1:c2:d3:e4:f5
+         Signal             : 82%
+         Radio type         : 802.11ax
+         Channel            : 6
+         Basic rates (Mbps) : 1 2 5.5 11
+         Other rates (Mbps) : 6 9 12 18 24 36 48 54
+    BSSID 2                 : a0:b1:c2:d3:e4:f6
+         Signal             : 64%
+         Radio type         : 802.11ax
+         Channel            : 36
+
+SSID 2 : CoffeeShop Guest
+    Network type            : Infrastructure
+    Authentication          : WPA-Personal
+    Encryption              : TKIP
+    BSSID 1                 : 11:22:33:44:55:66
+         Signal             : 55%
+         Radio type         : 802.11n
+         Channel            : 11
+
+SSID 3 : FreeWiFi
+    Network type            : Infrastructure
+    Authentication          : Open
+    Encryption              : None
+    BSSID 1                 : aa:bb:cc:dd:ee:01
+         Signal             : 40%
+         Radio type         : 802.11n
+         Channel            : 1

@@ -1,0 +1,4 @@
+Preferred networks on en0:
+	HomeNetwork
+	CoffeeShop Guest
+	Office-5G

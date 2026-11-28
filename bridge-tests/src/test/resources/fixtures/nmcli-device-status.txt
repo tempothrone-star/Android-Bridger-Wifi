@@ -1,0 +1,4 @@
+wlan0:wifi:connected:HomeNetwork
+p2p-dev-wlan0:wifi-p2p:disconnected:
+eth0:ethernet:connected:Wired connection 1
+lo:loopback:unmanaged:

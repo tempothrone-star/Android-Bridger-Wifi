@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Android-Bridger-Wifi unified CLI launcher.
+#   ./wifi-bridge tools
+#   ./wifi-bridge scan --json
+#   ./wifi-bridge serve --demo --host 0.0.0.0 --port 8090
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ ! -f "$DIR/build/classpath.txt" ]; then
+  bash "$DIR/scripts/build.sh" >&2
+fi
+exec bash "$DIR/scripts/run.sh" bridger.wifi.cli.MainKt "$@"

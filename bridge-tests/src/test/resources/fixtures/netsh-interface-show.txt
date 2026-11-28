@@ -1,0 +1,5 @@
+Admin State    State          Type             Interface Name
+-------------------------------------------------------------------------
+Enabled        Connected      Dedicated        Wi-Fi
+Enabled        Disconnected   Dedicated        Ethernet
+Disabled       Disconnected   Dedicated        Bluetooth Network Connection
